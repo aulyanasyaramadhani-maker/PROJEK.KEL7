@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Perpustakaan - Pengguna</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin: 15px auto;
+            width: 420px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+
+        input, select, textarea {
+            width: 95%;
+            padding: 7px;
+            margin: 6px 0;
+        }
+
+        button {
+            padding: 8px 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .peringatan {
+            font-weight: bold;
+            color: red;
+        }
+
+        ul {
+            padding-left: 0;
+        }
+
+        li {
+            list-style: none;
+            border-bottom: 1px solid #ddd;
+            padding: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📚 Sistem Perpustakaan Pengguna</h1>
+
+<!-- LOGIN -->
+<div class="card" id="loginCard">
+    <h2>Login</h2>
+    <input type="text" id="nama" placeholder="Nama">
+    <input type="text" id="kelas" placeholder="Kelas">
+    <button onclick="login()">Login</button>
+</div>
+
+<!-- FORM PEMINJAMAN -->
+<div class="card" id="pinjamCard" style="display:none;">
+    <h2>Pinjam Buku</h2>
+
+    <input type="text" id="judul" placeholder="Judul Buku">
+
+    <select id="genre">
+        <option value="">-- Pilih Genre --</option>
+        <option>Novel</option>
+        <option>Fiksi</option>
+        <option>Non-Fiksi</option>
+        <option>Pendidikan</option>
+        <option>Cerpen</option>
+    </select>
+
+    <textarea id="komentar" placeholder="Komentar tentang buku"></textarea>
+
+    <button onclick="pinjamBuku()">Pinjam Buku</button>
+</div>
+
+<!-- DATA PEMINJAMAN -->
+<div class="card" id="hasilCard" style="display:none;">
+    <h2>Data Peminjaman</h2>
+    <ul id="hasil"></ul>
+</div>
+
+<script>
+    let namaUser = "";
+    let kelasUser = "";
+
+    function login() {
+        namaUser = document.getElementById("nama").value;
+        kelasUser = document.getElementById("kelas").value;
+
+        if (namaUser === "" || kelasUser === "") {
+            alert("Nama dan kelas wajib diisi!");
+            return;
+        }
+
+        document.getElementById("loginCard").style.display = "none";
+        document.getElementById("pinjamCard").style.display = "block";
+        document.getElementById("hasilCard").style.display = "block";
+    }
+
+    function pinjamBuku() {
+        let judul = document.getElementById("judul").value;
+        let genre = document.getElementById("genre").value;
+        let komentar = document.getElementById("komentar").value;
+
+        if (judul === "" || genre === "") {
+            alert("Judul dan genre harus diisi!");
+            return;
+        }
+
+        let tglPinjam = new Date();
+        let tglKembali = new Date();
+        tglKembali.setDate(tglPinjam.getDate() + 7); // otomatis 7 hari
+
+        let hariIni = new Date();
+        let status = hariIni > tglKembali
+            ? "⚠ TERLAMBAT"
+            : "⏳ Harus dikembalikan sebelum " + tglKembali.toLocaleDateString();
+
+        let list = document.getElementById("hasil");
+        list.innerHTML = `
+            <li>
+                <b>${judul}</b> (${genre})<br>
+                Nama: ${namaUser} | Kelas: ${kelasUser}<br>
+                Tanggal Pinjam: ${tglPinjam.toLocaleDateString()}<br>
+                <span class="peringatan">${status}</span><br>
+                Komentar: "${komentar}"
+            </li>
+        `;
+
+        document.getElementById("judul").value = "";
+        document.getElementById("genre").value = "";
+        document.getElementById("komentar").value = "";
+    }
+</script>
+
+</body>
+</html>
